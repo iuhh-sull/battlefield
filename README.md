@@ -1,10 +1,12 @@
 # BattleField
 
+[中文](#中文) | [English](#english)
+
 ## 中文
 
-一个基于 C++ 的命令行回合制战棋游戏，受《Into the Breach》的核心机制启发。
+一个用 C++ 编写的命令行回合制战棋游戏，灵感来自《Into the Breach》的战场和回合机制。
 
-这是《程序设计原理与方法》课程期末大作业 Task4 的独立整理版本。项目在 8 x 8 战场上模拟己方单位与敌方异虫单位之间的战斗，包含地图加载、单位移动、攻击、回合控制、敌方 AI、地形效果和路径搜索等功能。
+这是我在《程序设计原理与方法》课程期末大作业中完成的 Task4 项目整理版。游戏运行在 8 x 8 的战场上，玩家控制己方单位，敌方单位由 AI 控制。项目实现了地图加载、单位移动与攻击、回合控制、敌方 AI、地形效果和可达区域搜索等功能。
 
 > 本项目是非官方的课程学习实现，不属于《Into the Breach》官方项目。
 
@@ -227,33 +229,33 @@ g++ -std=c++11 -Wall -Wextra -pedantic -fsyntax-only \
 
 ## English
 
-BattleField is a command-line turn-based tactical game written in C++, inspired by the core mechanics of *Into the Breach*.
+BattleField is a small command-line tactical game written in C++. It takes inspiration from the battlefield and turn-based mechanics of *Into the Breach*.
 
-This repository is an independently organized version of Task 4 from a final project for the course *Principles and Methods of Programming*. The game simulates battles between human-controlled units and enemy insect units on an 8 x 8 battlefield. It includes map loading, unit movement, attacks, turn management, enemy AI, terrain effects, and reachability search.
+This repository contains my completed Task 4 project for the course *Principles and Methods of Programming*. The game runs on an 8 x 8 grid: the player commands friendly units, while enemy units are controlled by a deterministic AI. The implementation covers map loading, movement, attacks, turn management, terrain effects, and reachability search.
 
 > This is an unofficial educational implementation and is not affiliated with the official *Into the Breach* project.
 
 ### Highlights
 
-- Object-oriented modeling of units, terrain, and the battlefield
+- An object-oriented model for units, terrain, and the battlefield
 - A reusable `Grid<T>` template for two-dimensional data
-- Reachability calculation based on unit type, terrain, and movement points
-- Player turns and deterministic enemy AI turns
-- Melee, ranged, and special fighter-style attack ranges
-- Knockback, healing, disarming, terrain destruction, and swamp damage
-- Standard input/output for easy automation and reproducible scenarios
+- Movement-range calculation based on unit type, terrain, and movement points
+- Separate player and enemy turns with deterministic AI behavior
+- Three attack patterns: melee, ranged, and fighter-style attacks
+- Special effects including knockback, healing, disarming, terrain destruction, and swamp damage
+- A standard-input interface that makes scenarios easy to automate and reproduce
 
 ### Objective
 
-Control the human units and destroy all enemy units on the 8 x 8 battlefield.
+The goal is simple: command the friendly units and destroy every enemy unit on the 8 x 8 battlefield.
 
 - The game prints `Won` when all enemy units are destroyed.
 - The game prints `Failed` when all friendly units are destroyed while enemies remain.
-- The player may end a turn and let the enemy AI perform its actions.
+- At the end of a player turn, the enemy AI performs its actions.
 
 ### Units
 
-| Unit | Symbol | Side | HP | ATK | Position | Movement | Attack |
+| Unit | Symbol | Faction | HP | ATK | Class | Move points | Attack style |
 | --- | --- | --- | ---: | ---: | --- | ---: | --- |
 | Soldier | `S` / `s` | Friendly | 2 | 1 | Land | 3 | Melee |
 | Tank | `T` / `t` | Friendly | 3 | 1 | Land | 2 | Ranged + knockback |
@@ -261,7 +263,7 @@ Control the human units and destroy all enemy units on the 8 x 8 battlefield.
 | Fighter | `F` | Friendly | 2 | 2 | Air | 5 | Fighter-type |
 | Hydralisk | `H` / `h` | Enemy | 1 | 1 | Land | 3 | Melee + knockback + disarm |
 
-Friendly units are displayed with uppercase symbols, while enemy units use lowercase symbols. The current HP is printed after the symbol, such as `S2` or `T3`.
+Friendly units are displayed with uppercase symbols, while enemy units use lowercase symbols. The current HP appears after the symbol, for example `S2` or `T3`.
 
 ### Terrain and movement costs
 
@@ -273,15 +275,15 @@ Friendly units are displayed with uppercase symbols, while enemy units use lower
 | Swamp | `\/` | 1 | 100 |
 | Occupied by another unit | - | 100 | 100 |
 
-A movement cost of 100 makes a cell unreachable during normal movement.
+A movement cost of 100 is treated as impassable during normal movement.
 
 ### Core mechanics
 
 #### Player turn
 
-Each friendly unit can move at most once and attack at most once per turn. Available units are marked with `+` on the battlefield.
+During a player turn, each friendly unit can move at most once and attack at most once. Units that still have an available action are marked with `+` on the battlefield.
 
-The player can choose:
+The player can then choose one of the following actions:
 
 - `Move`: display reachable cells and select a destination
 - `Attack`: display attackable cells and select a target
@@ -290,37 +292,37 @@ The player can choose:
 
 #### Enemy AI
 
-Enemy units act in descending coordinate order. For each enemy unit, the AI calculates all reachable cells, chooses a position closest to the nearest friendly unit, and then attacks the smallest-coordinate friendly target in range. Ties are resolved deterministically according to the assignment rules.
+Enemy units act in descending row-and-column order. For each enemy unit, the AI calculates all reachable cells, moves toward the nearest friendly unit, and then attacks the smallest-coordinate friendly target in range. Ties are resolved deterministically according to the assignment rules.
 
 #### Attack rules
 
-- Melee attacks target an adjacent cell in one of the four cardinal directions.
-- Ranged attacks extend in the four cardinal directions and stop at the first unit or non-plain terrain, including that blocking cell.
-- Fighter-type attacks target cells two steps away in the four cardinal directions.
-- Knockback interacts with mountains, oceans, swamps, map boundaries, and other units.
-- A tank attacking a mountain turns that mountain into plain terrain.
+- Melee attacks reach an adjacent cell in one of the four cardinal directions.
+- Ranged attacks follow the four cardinal directions and stop at the first unit or non-plain terrain, including that blocking cell.
+- Fighter-style attacks reach a cell two steps away in one of the four cardinal directions.
+- Knockback resolves differently when the target meets a mountain, ocean, swamp, map boundary, or another unit.
+- When a tank attacks a mountain, the mountain is destroyed and becomes plain terrain.
 
 ### Task 4 mechanics
 
 #### Fighter
 
-The Fighter is a friendly air unit loaded with the symbol `F`. It has 2 attack points and can attack a cell two steps away in one of the four cardinal directions.
+The Fighter is a friendly air unit represented by `F` on the map. It has 2 attack points and can attack a cell two steps away in one of the four cardinal directions.
 
-- Attacking an enemy deals damage.
-- Attacking a friendly unit heals it for 2 HP instead of dealing damage.
-- After the attack, adjacent units around the target cell are also affected by knockback.
+- An attack against an enemy deals damage.
+- An attack against a friendly unit restores 2 HP instead of dealing damage.
+- After the attack, units in the four cells adjacent to the target are also affected by knockback.
 
 #### Hydralisk
 
-The Hydralisk is an enemy land unit loaded with the symbol `H`. It uses melee attacks, has the same knockback behavior as a tank, and disarms the attacked unit so that it cannot attack during the next turn.
+The Hydralisk is an enemy land unit represented by `H`. It uses melee attacks, applies the same knockback effect as a tank, and disarms the target so that it cannot attack during the following turn.
 
 #### Swamp
 
-Swamp is a special terrain loaded with the symbol `W`. At the end of every enemy turn, each swamp deals 1 damage to every unit inside the 5 x 5 square centered on that swamp. Damage from multiple swamps is cumulative, and units with HP less than or equal to zero are removed from the battlefield.
+Swamp is a special terrain represented by `W`. At the end of every enemy turn, each swamp deals 1 damage to every unit inside the 5 x 5 square centered on that swamp. Damage from multiple swamps is cumulative, and units with HP less than or equal to zero are removed from the battlefield.
 
 ### Input format
 
-The program reads the map and subsequent player commands from standard input. The map section uses the following format:
+The program expects both the map and the subsequent player commands on standard input. The map begins with the following format:
 
 ```text
 NT NU
@@ -330,11 +332,11 @@ R C U
 ...
 ```
 
-- `NT`: number of special terrain cells, excluding default plains
-- `NU`: number of units
-- `R C`: zero-based row and column coordinates from 0 to 7
-- `T`: terrain symbol, where `M` is mountain, `O` is ocean, and `W` is swamp
-- `U`: unit symbol, where `S`, `T`, `B`, `F`, and `H` identify the five unit types
+- `NT`: the number of special terrain cells, excluding the default plains
+- `NU`: the number of units
+- `R C`: a zero-based row and column coordinate, from 0 to 7
+- `T`: a terrain symbol: `M` for mountain, `O` for ocean, and `W` for swamp
+- `U`: a unit symbol: `S`, `T`, `B`, `F`, or `H`
 
 Example map:
 
@@ -351,11 +353,11 @@ Example map:
 7 7 S
 ```
 
-After the map is loaded, player commands continue to be read from the same input stream, and game output is written to standard output.
+Once the map has been loaded, player commands continue to come from the same input stream, and the game writes its output to standard output.
 
 ### Build and run
 
-Requirements:
+The project requires:
 
 - A C++11 or newer compiler
 - MinGW-w64 / g++, or Code::Blocks with GCC support
@@ -369,20 +371,20 @@ g++ -std=c++11 -Wall -Wextra -pedantic \
   -o BattleField
 ```
 
-Run a scenario:
+Run a scenario by redirecting it to standard input:
 
 ```bash
 ./BattleField < scenario.txt
 ```
 
-On Windows PowerShell:
+On Windows PowerShell, use:
 
 ```powershell
 g++ -std=c++11 -Wall -Wextra -pedantic actions.cpp algorithms.cpp engine.cpp field.cpp main.cpp terrain.cpp unit.cpp -o BattleField.exe
 Get-Content .\scenario.txt | .\BattleField.exe
 ```
 
-You can also open `BattleField.cbp` in Code::Blocks.
+Alternatively, open `BattleField.cbp` in Code::Blocks.
 
 ### Project structure
 
@@ -404,9 +406,9 @@ BattleField/
 
 ### Academic context
 
-The original coursework introduced the features incrementally: map loading and movement, HP and attacks, turn-based gameplay and enemy AI, then advanced units and terrain. This repository keeps the completed Task 4 implementation as a standalone project that can be read, built, and run independently.
+The original coursework introduced the features step by step: map loading and movement, HP and attacks, turn-based gameplay and enemy AI, followed by advanced units and terrain. This repository keeps the completed Task 4 implementation as a standalone project that can be read, built, and run on its own.
 
-Course PDFs, the assignment judge, test data, reference programs, and generated binaries are intentionally excluded to keep the public repository focused on the implementation.
+The course PDFs, assignment judge, test data, reference programs, and generated binaries are intentionally left out so that the public repository stays focused on the implementation.
 
 ## License
 
