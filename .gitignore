@@ -1,0 +1,20 @@
+# Code::Blocks / C++ build artifacts
+bin/
+obj/
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.exe
+
+# IDE settings
+.idea/
+.vscode/
+
+# Common temporary files
+*.log
+*.tmp
+*.swp
+Thumbs.db
+.DS_Store
